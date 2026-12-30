@@ -1,0 +1,10 @@
+apiVersion: kpack.io/v1alpha2
+kind: ClusterStack
+metadata:
+  name: jammy-base-stack
+spec:
+  id: io.buildpacks.stacks.jammy
+  buildImage:
+    image: paketobuildpacks/build-jammy-base@sha256:c465c700e3ed3b5e866ff1e08de85a64e4ea133662c12d071f1fe74b502ccac2
+  runImage:
+    image: paketobuildpacks/run-jammy-base@sha256:6069d6e8e1dbd9eae7153be7e4fd51b480f82dd0e13cabd77b6d6228395f3961

@@ -1,0 +1,14 @@
+apiVersion: kpack.io/v1alpha2
+kind: Image
+metadata:
+  name: sample-app-1
+spec:
+  tag: <REGISTRY>/<NAMESPACE>/<IMAGE_NAME>:<TAG>
+  serviceAccountName: kpack-builder
+  builder:
+    kind: Builder
+    name: <BUILDER_NAME>
+  source:
+    git:
+      url: <GIT_REPO_URL>
+      revision: <GIT_REVISION>

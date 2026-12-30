@@ -1,0 +1,17 @@
+apiVersion: kpack.io/v1alpha2
+kind: Builder
+metadata:
+  name: <BUILDER_NAME>
+  namespace: default
+spec:
+  serviceAccountName: kpack-builder
+  stack:
+    kind: ClusterStack
+    name: jammy-base-stack
+  tag: <REGISTRY>/<NAMESPACE>/<BUILDER_NAME>:<TAG>
+  store:
+    kind: ClusterStore
+    name: default
+  order:
+  - group:
+    - id: paketo-buildpacks/go

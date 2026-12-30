@@ -1,0 +1,32 @@
+# Sensitive files
+*.pem
+*.key
+*.crt
+kubeconfig*
+config.json
+docker-*.json
+
+# Large artifacts
+*.tar.gz
+*.tar
+*.zip
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+node_modules/
+
+# Temporary files
+tmp/
+temp/
+*.log
