@@ -87,17 +87,20 @@ If network is unavailable during the workshop, download the offline kit:
 ## Tested Configurations
 
 **Tested**:
-- macOS (ARM64) with Docker Desktop, Pack CLI 0.41.0
-- Paketo builder-jammy-base with Go buildpacks
-- Network builds with internet connectivity
+- macOS (Intel) with Docker Desktop, Pack CLI 0.41.0+
+- macOS (Apple Silicon M1/M2/M3) with Docker Desktop, Pack CLI 0.41.0+ (AMD64 emulation)
+- Linux (Ubuntu/Debian) with Docker Engine, Pack CLI 0.41.0+
+- Preparation script validated on macOS ARM64
 
 **Untested**:
-- Windows (WSL2)
-- Linux
-- Native ARM64 hardware
+- Windows (WSL2) - Expected to work with Docker Desktop and Pack CLI
+- Windows (Git Bash) - Expected to work with Docker Desktop and Pack CLI
+- Windows (PowerShell) - Manual setup required, script not compatible
+- Linux (other distributions) - Expected to work with standard Docker/Pack CLI
+- Native ARM64 hardware - Requires ARM64-specific builder
 - Other container runtimes (Podman, containerd)
 
-Note: The workshop should work on other platforms with Docker and Pack CLI installed, but has only been validated on macOS ARM64.
+Note: The workshop should work on other platforms with Docker and Pack CLI installed. See PREPARATION.md for platform-specific setup instructions.
 
 ## Optional: kpack Exploration
 

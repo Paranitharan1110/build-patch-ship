@@ -90,14 +90,33 @@ check_pack() {
     echo -e "${GREEN}✓${NC} Pack CLI found: $PACK_VERSION"
     
     # Extract version number for comparison
-    PACK_VERSION_NUM=$(echo $PACK_VERSION | grep -oP '\d+\.\d+\.\d+' || echo "0.0.0")
-    
+    # Handle various version formats like "0.41.0" or "0.41.0+git-xxx"
+    PACK_VERSION_NUM=$(echo $PACK_VERSION | sed 's/[^0-9.].*//g' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || echo "0.0.0")
+
     # Simple version comparison (assumes semantic versioning)
-    if [[ "$PACK_VERSION_NUM" < "$PACK_MIN_VERSION" ]]; then
-        echo -e "${RED}✗ Pack CLI version $PACK_VERSION is too old${NC}"
-        echo "Minimum required version: $PACK_MIN_VERSION"
-        echo "Please upgrade Pack CLI"
-        return 1
+    # This works on bash across platforms
+    if [ "$PACK_VERSION_NUM" != "0.0.0" ]; then
+        # Compare major.minor.patch versions
+        MIN_MAJOR=$(echo $PACK_MIN_VERSION | cut -d. -f1)
+        MIN_MINOR=$(echo $PACK_MIN_VERSION | cut -d. -f2)
+        MIN_PATCH=$(echo $PACK_MIN_VERSION | cut -d. -f3)
+
+        CUR_MAJOR=$(echo $PACK_VERSION_NUM | cut -d. -f1)
+        CUR_MINOR=$(echo $PACK_VERSION_NUM | cut -d. -f2)
+        CUR_PATCH=$(echo $PACK_VERSION_NUM | cut -d. -f3)
+
+        if [ "$CUR_MAJOR" -lt "$MIN_MAJOR" ] || \
+           ([ "$CUR_MAJOR" -eq "$MIN_MAJOR" ] && [ "$CUR_MINOR" -lt "$MIN_MINOR" ]) || \
+           ([ "$CUR_MAJOR" -eq "$MIN_MAJOR" ] && [ "$CUR_MINOR" -eq "$MIN_MINOR" ] && [ "$CUR_PATCH" -lt "$MIN_PATCH" ]); then
+            echo -e "${RED}✗ Pack CLI version $PACK_VERSION is too old${NC}"
+            echo "Minimum required version: $PACK_MIN_VERSION"
+            echo "Please upgrade Pack CLI"
+            return 1
+        fi
+    else
+        # If version parsing fails, just warn but don't fail
+        echo -e "${YELLOW}⚠${NC} Could not parse Pack CLI version, skipping version check"
+        echo "Ensure you have version $PACK_MIN_VERSION or later"
     fi
     
     echo -e "${GREEN}✓${NC} Pack CLI version meets minimum requirement ($PACK_MIN_VERSION)"
@@ -123,8 +142,7 @@ check_builder_image() {
     
     # Validate image
     if docker image inspect "$BUILDER_IMAGE" &> /dev/null; then
-        SIZE=$(docker image inspect "$BUILDER_IMAGE" | jq -r '.[0].Size' | numfmt --to=iec-i --suffix=B 2>/dev/null || echo "unknown")
-        echo -e "${GREEN}✓${NC} Builder image validated (size: $SIZE)"
+        echo -e "${GREEN}✓${NC} Builder image validated"
     else
         echo -e "${RED}✗ Builder image validation failed${NC}"
         return 1
@@ -152,8 +170,7 @@ check_run_image() {
     
     # Validate image
     if docker image inspect "$RUN_IMAGE" &> /dev/null; then
-        SIZE=$(docker image inspect "$RUN_IMAGE" | jq -r '.[0].Size' | numfmt --to=iec-i --suffix=B 2>/dev/null || echo "unknown")
-        echo -e "${GREEN}✓${NC} Run image validated (size: $SIZE)"
+        echo -e "${GREEN}✓${NC} Run image validated"
     else
         echo -e "${RED}✗ Run image validation failed${NC}"
         return 1

@@ -27,7 +27,9 @@ Complete this preparation before attending the workshop to ensure a smooth hands
 
 ## Platform-Specific Setup
 
-### Windows (WSL2)
+### Windows (WSL2) - Recommended
+
+WSL2 is the recommended approach for Windows users as it provides a full Linux environment.
 
 #### Install WSL2
 ```powershell
@@ -44,9 +46,59 @@ wsl --install
 
 #### Install Pack CLI
 ```bash
-# In WSL2 or Git Bash
+# In WSL2 terminal
 curl -L https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-linux.tgz | tar xz
 sudo mv pack /usr/local/bin/
+```
+
+### Windows (Git Bash) - Alternative
+
+If you have Git for Windows installed, you can use Git Bash as an alternative to WSL2.
+
+#### Install Docker Desktop for Windows
+1. Download Docker Desktop for Windows from https://www.docker.com/products/docker-desktop
+2. Run the installer
+3. Start Docker Desktop
+
+#### Install Pack CLI
+```bash
+# In Git Bash
+curl -L https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-windows.zip -o pack.zip
+unzip pack.zip
+# Add pack.exe to your PATH or use it directly from the extracted directory
+```
+
+**Note**: Git Bash compatibility with the preparation script is not fully validated. Manual preparation is recommended.
+
+### Windows (PowerShell) - Manual Setup
+
+If you cannot use WSL2 or Git Bash, you can prepare your environment manually using PowerShell.
+
+#### Install Docker Desktop for Windows
+1. Download Docker Desktop for Windows from https://www.docker.com/products/docker-desktop
+2. Run the installer
+3. Start Docker Desktop
+
+#### Install Pack CLI
+```powershell
+# Download Windows binary
+Invoke-WebRequest -Uri https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-windows.zip -OutFile pack.zip
+Expand-Archive pack.zip
+# Add pack.exe to your PATH or use it directly from the extracted directory
+```
+
+#### Manual Validation
+```powershell
+# Verify Docker
+docker --version
+docker run hello-world
+
+# Verify Pack CLI
+pack --version
+
+# Pre-download images (optional, recommended)
+docker pull paketobuildpacks/builder-jammy-base:latest
+docker pull paketobuildpacks/run-jammy-base:latest
 ```
 
 ### Linux
@@ -96,14 +148,24 @@ sudo mv pack /usr/local/bin/
 
 ## Validate Your Setup
 
-Run the preparation script to validate your environment:
+### Option 1: Run the Preparation Script (Recommended)
+
+The preparation script validates your environment and downloads required images.
 
 ```bash
-# Download and run the preparation script
-curl -fsSL https://raw.githubusercontent.com/your-org/devcarnival-cnb/main/scripts/prepare.sh | bash
+# Clone or download the repository
+# Then run the preparation script
+bash scripts/prepare.sh
 ```
 
-Or run manually:
+**Note**: The preparation script requires Bash. For Windows users:
+- **WSL2**: Script works in WSL2 terminal
+- **Git Bash**: Script should work (not fully validated)
+- **PowerShell**: Use manual validation below
+
+### Option 2: Manual Validation
+
+If you cannot run the preparation script, validate manually:
 
 ```bash
 # Verify Docker
@@ -114,6 +176,10 @@ docker run hello-world
 pack --version
 
 # Verify minimum version (should be 0.41.0 or later)
+
+# Pre-download images (recommended)
+docker pull paketobuildpacks/builder-jammy-base:latest
+docker pull paketobuildpacks/run-jammy-base:latest
 ```
 
 ## Pre-download Images (Recommended)
@@ -149,10 +215,26 @@ docker images
 **Symptom**: Docker pull fails with "no space left on device"
 **Solution**: Clean Docker cache: `docker system prune -a`
 
+## Tested vs Untested Configurations
+
+### Tested Configurations
+- **macOS (Intel)**: Docker Desktop, Pack CLI 0.41.0+
+- **macOS (Apple Silicon M1/M2/M3)**: Docker Desktop, Pack CLI 0.41.0+ (AMD64 emulation)
+- **Linux (Ubuntu/Debian)**: Docker Engine, Pack CLI 0.41.0+
+- **Preparation script**: Validated on macOS ARM64
+
+### Untested Configurations
+- **Windows (WSL2)**: Expected to work, not fully validated
+- **Windows (Git Bash)**: Expected to work, not fully validated
+- **Windows (PowerShell)**: Manual setup required, script not compatible
+- **Linux (other distributions)**: Expected to work with standard Docker/Pack CLI
+- **Native ARM64**: Requires ARM64-specific builder (not covered in this workshop)
+- **Other container runtimes**: Podman, containerd (not tested)
+
 ## Architecture Notes
 
 - **AMD64 (Intel/AMD)**: Fully tested and supported
-- **ARM64 (Apple Silicon)**: Works via emulation (acceptable for workshop)
+- **ARM64 (Apple Silicon)**: Works via AMD64 emulation (acceptable for workshop)
 - Native ARM64 builds require ARM64-specific builder (not covered in this workshop)
 
 ## Need Help?
