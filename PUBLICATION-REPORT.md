@@ -1,0 +1,161 @@
+# Build, Patch, Ship Workshop - Publication Report
+
+## Publication Status: COMPLETE ✓
+
+The Build, Patch, Ship workshop has been successfully published to GitHub for DevCarnival 2027.
+
+## Repository Details
+
+**Repository**: https://github.com/Paranitharan1110/build-patch-ship
+**Visibility**: Public
+**License**: MIT
+**Topics**: cloud-native-buildpacks, buildpacks, paketo, kpack, platform-engineering, container-security, kubernetes, workshop, devcarnival
+
+## Release Details
+
+**Release**: v1.0.0-devcarnival-2027
+**Release URL**: https://github.com/Paranitharan1110/build-patch-ship/releases/tag/v1.0.0-devcarnival-2027
+
+## Release Assets
+
+### Workshop Source
+The repository contains all workshop materials:
+- WORKSHOP.md - Complete hands-on guide (85 minutes)
+- PREPARATION.md - Platform-specific setup instructions
+- REFERENCES.md - Command cheat sheet and troubleshooting
+- sample-app/ - Go HTTP server for exercises
+- scripts/prepare.sh - Automated preparation script
+- kpack-exercise/ - Optional instructor-led demonstration
+
+### Offline Kit
+**Download URL**: https://github.com/Paranitharan1110/build-patch-ship/releases/download/v1.0.0-devcarnival-2027/build-patch-ship-offline-kit-amd64.tar.gz
+
+**SHA256 Checksum**: `21fb33f02f25d83f07847a588460628c29b717050d59c58179ab94c7ccc7e9e5`
+
+**Verification**:
+```bash
+# Download the offline kit
+curl -L -o build-patch-ship-offline-kit-amd64.tar.gz https://github.com/Paranitharan1110/build-patch-ship/releases/download/v1.0.0-devcarnival-2027/build-patch-ship-offline-kit-amd64.tar.gz
+
+# Verify the checksum
+shasum -a 256 build-patch-ship-offline-kit-amd64.tar.gz
+# Expected: 21fb33f02f25d83f07847a588460628c29b717050d59c58179ab94c7ccc7e9e5
+```
+
+**Checksums File**: https://github.com/Paranitharan1110/build-patch-ship/releases/download/v1.0.0-devcarnival-2027/sha256-checksums.txt
+
+## Key URLs
+
+### Entry Points
+1. **Before the workshop**: https://github.com/Paranitharan1110/build-patch-ship/blob/main/PREPARATION.md
+2. **During the workshop**: https://github.com/Paranitharan1110/build-patch-ship/blob/main/WORKSHOP.md
+3. **After the workshop**: https://github.com/Paranitharan1110/build-patch-ship/blob/main/REFERENCES.md
+
+### Repository Navigation
+- **Repository**: https://github.com/Paranitharan1110/build-patch-ship
+- **README**: https://github.com/Paranitharan1110/build-patch-ship/blob/main/README.md
+- **Sample App**: https://github.com/Paranitharan1110/build-patch-ship/tree/main/sample-app
+- **kpack Exercise**: https://github.com/Paranitharan1110/build-patch-ship/tree/main/kpack-exercise
+
+## Publication Verification
+
+### ✓ Repository Accessibility
+- Repository is public and accessible without authentication
+- README displays correctly
+- All files are accessible
+
+### ✓ Release Assets
+- Offline kit uploaded successfully
+- SHA256 checksums uploaded successfully
+- Release notes published
+
+### ✓ Repository Topics
+Topics added:
+- cloud-native-buildpacks
+- buildpacks
+- paketo
+- kpack
+- platform-engineering
+- container-security
+- kubernetes
+- workshop
+- devcarnival
+
+### ✓ Security Review
+- No credentials exposed in repository
+- All placeholders used in kpack manifests
+- .gitignore excludes sensitive files
+- No proprietary information included
+
+### ✓ Participant Experience
+- Clear three entry points (before, during, after)
+- Prerequisites limited to Docker and Pack CLI
+- Git is optional
+- Offline kit available for network-constrained environments
+- kpack clearly marked as optional advanced exercise
+
+## Tested Configurations
+
+**Tested**:
+- macOS (ARM64) with Docker Desktop, Pack CLI 0.41.0
+- Paketo builder-jammy-base with Go buildpacks
+- Network builds with internet connectivity
+
+**Untested**:
+- Windows (WSL2)
+- Linux
+- Native ARM64 hardware
+- Other container runtimes (Podman, containerd)
+
+## Workshop Delivery Plans
+
+### Plan A: Full Hands-On (Network Available)
+- Participants follow WORKSHOP.md
+- Build with Pack CLI using network
+- Full hands-on experience
+
+### Plan B: Offline Rebase (Network Unavailable)
+- Download offline kit from release
+- Verify SHA256 checksum
+- Follow offline instructions in WORKSHOP.md
+
+### Plan C: Demo-Only (Instructor-Led)
+- Instructor demonstrates workflow
+- Participants observe
+- Q&A and discussion
+
+## Technical Implementation Status
+
+**Status**: FROZEN
+
+All component versions, manifests, and configurations are frozen. The workshop is ready for delivery at DevCarnival 2027.
+
+## Next Steps for Workshop Delivery
+
+1. **Before Workshop**:
+   - Share repository URL with participants
+   - Participants review PREPARATION.md
+   - Participants run prepare.sh script
+
+2. **During Workshop**:
+   - Follow WORKSHOP.md guide
+   - Use Plan A (network) or Plan B (offline) based on connectivity
+   - Optional kpack demonstration for platform engineers
+
+3. **After Workshop**:
+   - Participants explore REFERENCES.md
+   - Access kpack-exercise/ for advanced topics
+   - Provide feedback via GitHub issues
+
+## Support
+
+For workshop issues or questions, participants can open an issue at:
+https://github.com/Paranitharan1110/build-patch-ship/issues
+
+## Acknowledgments
+
+Built with Paketo Buildpacks and Cloud Native Buildpacks.
+
+---
+Publication Date: December 31, 2026
+DevCarnival 2027
