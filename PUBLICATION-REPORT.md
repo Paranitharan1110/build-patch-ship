@@ -13,10 +13,33 @@ The Build, Patch, Ship workshop has been successfully published to GitHub for De
 
 ## Release Details
 
-**Release**: v1.0.0-devcarnival-2027
+**Latest Release**: v1.0.1-devcarnival-2027
+**Release URL**: https://github.com/Paranitharan1110/build-patch-ship/releases/tag/v1.0.1-devcarnival-2027
+
+**Previous Release**: v1.0.0-devcarnival-2027
 **Release URL**: https://github.com/Paranitharan1110/build-patch-ship/releases/tag/v1.0.0-devcarnival-2027
 
 ## Release Assets
+
+### v1.0.1 Patch Release (Cross-Platform Compatibility)
+
+**Release URL**: https://github.com/Paranitharan1110/build-patch-ship/releases/tag/v1.0.1-devcarnival-2027
+
+The v1.0.1 tag was published before the final portability review. Its tag is
+preserved. Use current `main` or the release's
+[corrected portability source ZIP](https://github.com/Paranitharan1110/build-patch-ship/releases/download/v1.0.1-devcarnival-2027/build-patch-ship-v1.0.1-portability-fix.zip)
+with [its checksum](https://github.com/Paranitharan1110/build-patch-ship/releases/download/v1.0.1-devcarnival-2027/portability-fix-sha256.txt).
+GitHub's automatic “Source code” downloads still reflect the original tag.
+The release notes identify the corrective commit.
+
+**Changes**:
+- Removed jq and numfmt dependencies from prepare.sh
+- Fixed version comparison for cross-platform compatibility
+- Added Windows WSL2, Git Bash, and PowerShell setup instructions
+- Added tested vs untested platform configurations
+- Updated README with cross-platform compatibility notes
+
+**Offline Kit**: Reused from v1.0.0 (unchanged)
 
 ### Workshop Source
 The repository contains all workshop materials:
@@ -24,7 +47,7 @@ The repository contains all workshop materials:
 - PREPARATION.md - Platform-specific setup instructions
 - REFERENCES.md - Command cheat sheet and troubleshooting
 - sample-app/ - Go HTTP server for exercises
-- scripts/prepare.sh - Automated preparation script
+- scripts/prepare.sh - Automated preparation script (now cross-platform)
 - kpack-exercise/ - Optional instructor-led demonstration
 
 ### Offline Kit
@@ -58,6 +81,16 @@ shasum -a 256 build-patch-ship-offline-kit-amd64.tar.gz
 - **kpack Exercise**: https://github.com/Paranitharan1110/build-patch-ship/tree/main/kpack-exercise
 
 ## Publication Verification
+
+### ✓ Cross-Platform Compatibility
+- Preparation passed on macOS with only Docker, Pack and uname on PATH
+- Version comparison uses Bash 3.2 built-ins and fails on unverifiable versions
+- Linux container regression tests passed with fake CLIs
+- Windows WSL2 setup documented
+- Windows Git Bash setup documented (alternative)
+- Windows PowerShell manual setup documented
+- Windows and Intel Mac execution remain untested
+- Exact scope and results: [PREPARATION-VALIDATION.md](PREPARATION-VALIDATION.md)
 
 ### ✓ Repository Accessibility
 - Repository is public and accessible without authentication
@@ -97,14 +130,13 @@ Topics added:
 ## Tested Configurations
 
 **Tested**:
-- macOS (ARM64) with Docker Desktop, Pack CLI 0.41.0
-- Paketo builder-jammy-base with Go buildpacks
-- Network builds with internet connectivity
+- Preparation on macOS ARM64 with Docker 29.10.1 and Pack 0.41.0
+- Linux ARM64 container shell regression tests with fake Docker/Pack commands
 
 **Untested**:
-- Windows (WSL2)
-- Linux
-- Native ARM64 hardware
+- Windows (WSL2, Git Bash and PowerShell)
+- macOS Intel and complete Linux participant environments for this patch
+- Native ARM64 application builds
 - Other container runtimes (Podman, containerd)
 
 ## Workshop Delivery Plans

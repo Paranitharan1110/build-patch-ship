@@ -61,7 +61,10 @@ check_docker() {
         return 1
     fi
     
-    DOCKER_VERSION=$(docker --version)
+    if ! DOCKER_VERSION=$(docker --version); then
+        echo "Could not read Docker version"
+        return 1
+    fi
     echo -e "${GREEN}✓${NC} Docker found: $DOCKER_VERSION"
     
     # Check if Docker daemon is running
@@ -86,37 +89,33 @@ check_pack() {
         return 1
     fi
     
-    PACK_VERSION=$(pack --version)
+    if ! PACK_VERSION=$(pack --version); then
+        echo "Could not read Pack CLI version"
+        return 1
+    fi
     echo -e "${GREEN}✓${NC} Pack CLI found: $PACK_VERSION"
     
-    # Extract version number for comparison
-    # Handle various version formats like "0.41.0" or "0.41.0+git-xxx"
-    PACK_VERSION_NUM=$(echo $PACK_VERSION | sed 's/[^0-9.].*//g' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || echo "0.0.0")
-
-    # Simple version comparison (assumes semantic versioning)
-    # This works on bash across platforms
-    if [ "$PACK_VERSION_NUM" != "0.0.0" ]; then
-        # Compare major.minor.patch versions
-        MIN_MAJOR=$(echo $PACK_MIN_VERSION | cut -d. -f1)
-        MIN_MINOR=$(echo $PACK_MIN_VERSION | cut -d. -f2)
-        MIN_PATCH=$(echo $PACK_MIN_VERSION | cut -d. -f3)
-
-        CUR_MAJOR=$(echo $PACK_VERSION_NUM | cut -d. -f1)
-        CUR_MINOR=$(echo $PACK_VERSION_NUM | cut -d. -f2)
-        CUR_PATCH=$(echo $PACK_VERSION_NUM | cut -d. -f3)
-
-        if [ "$CUR_MAJOR" -lt "$MIN_MAJOR" ] || \
-           ([ "$CUR_MAJOR" -eq "$MIN_MAJOR" ] && [ "$CUR_MINOR" -lt "$MIN_MINOR" ]) || \
-           ([ "$CUR_MAJOR" -eq "$MIN_MAJOR" ] && [ "$CUR_MINOR" -eq "$MIN_MINOR" ] && [ "$CUR_PATCH" -lt "$MIN_PATCH" ]); then
-            echo -e "${RED}✗ Pack CLI version $PACK_VERSION is too old${NC}"
-            echo "Minimum required version: $PACK_MIN_VERSION"
-            echo "Please upgrade Pack CLI"
-            return 1
-        fi
-    else
-        # If version parsing fails, just warn but don't fail
-        echo -e "${YELLOW}⚠${NC} Could not parse Pack CLI version, skipping version check"
-        echo "Ensure you have version $PACK_MIN_VERSION or later"
+    # Bash 3.2-compatible parsing: no GNU grep, sed, cut or sort required.
+    # Native Windows executables may append CR to their output.
+    local version=${PACK_VERSION%$'\r'}
+    local version_pattern='^v?([0-9]{1,6})\.([0-9]{1,6})\.([0-9]{1,6})(\+[0-9A-Za-z.-]+)?$'
+    local cur_major cur_minor cur_patch min_major min_minor min_patch
+    if [[ ! $version =~ $version_pattern ]]; then
+        echo -e "${RED}✗ Cannot validate Pack CLI version: $PACK_VERSION${NC}"
+        echo "Use a stable Pack CLI release $PACK_MIN_VERSION or later"
+        return 1
+    fi
+    cur_major=$((10#${BASH_REMATCH[1]}))
+    cur_minor=$((10#${BASH_REMATCH[2]}))
+    cur_patch=$((10#${BASH_REMATCH[3]}))
+    IFS=. read -r min_major min_minor min_patch <<< "$PACK_MIN_VERSION"
+    if (( cur_major < min_major ||
+          (cur_major == min_major && cur_minor < min_minor) ||
+          (cur_major == min_major && cur_minor == min_minor && cur_patch < min_patch) )); then
+        echo -e "${RED}✗ Pack CLI version $PACK_VERSION is too old${NC}"
+        echo "Minimum required version: $PACK_MIN_VERSION"
+        echo "Please upgrade Pack CLI"
+        return 1
     fi
     
     echo -e "${GREEN}✓${NC} Pack CLI version meets minimum requirement ($PACK_MIN_VERSION)"
@@ -141,8 +140,9 @@ check_builder_image() {
     fi
     
     # Validate image
-    if docker image inspect "$BUILDER_IMAGE" &> /dev/null; then
-        echo -e "${GREEN}✓${NC} Builder image validated"
+    local image_id
+    if image_id=$(docker image inspect --format '{{.Id}}' "$BUILDER_IMAGE"); then
+        echo -e "${GREEN}✓${NC} Builder image validated: $image_id"
     else
         echo -e "${RED}✗ Builder image validation failed${NC}"
         return 1
@@ -169,8 +169,9 @@ check_run_image() {
     fi
     
     # Validate image
-    if docker image inspect "$RUN_IMAGE" &> /dev/null; then
-        echo -e "${GREEN}✓${NC} Run image validated"
+    local image_id
+    if image_id=$(docker image inspect --format '{{.Id}}' "$RUN_IMAGE"); then
+        echo -e "${GREEN}✓${NC} Run image validated: $image_id"
     else
         echo -e "${RED}✗ Run image validation failed${NC}"
         return 1

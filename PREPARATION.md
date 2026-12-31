@@ -41,15 +41,21 @@ wsl --install
 #### Install Docker Desktop for WSL2
 1. Download Docker Desktop for Windows from https://www.docker.com/products/docker-desktop
 2. Run the installer
-3. Enable WSL2 integration in Docker Desktop settings
+3. Select the WSL2 engine and Linux containers; enable integration for your Ubuntu distribution in Docker Desktop settings
 4. Start Docker Desktop
 
 #### Install Pack CLI
 ```bash
-# In WSL2 terminal
+# In an x86_64 WSL2 terminal (not PowerShell or Git Bash)
 curl -L https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-linux.tgz | tar xz
 sudo mv pack /usr/local/bin/
 ```
+
+Run the remaining Bash commands inside the same WSL2 distribution. Keep the
+downloaded workshop in your Linux home directory, for example
+`~/build-patch-ship`, rather than mixing Windows and Linux executable paths.
+Check that `docker info --format '{{.OSType}}'` prints `linux`.
+Windows ARM64 has not been validated; the offline kit contains AMD64 images.
 
 ### Windows (Git Bash) - Alternative
 
@@ -58,15 +64,20 @@ If you have Git for Windows installed, you can use Git Bash as an alternative to
 #### Install Docker Desktop for Windows
 1. Download Docker Desktop for Windows from https://www.docker.com/products/docker-desktop
 2. Run the installer
-3. Start Docker Desktop
+3. Start Docker Desktop in Linux-container mode
 
 #### Install Pack CLI
 ```bash
-# In Git Bash
-curl -L https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-windows.zip -o pack.zip
-unzip pack.zip
-# Add pack.exe to your PATH or use it directly from the extracted directory
+# After downloading and extracting the Windows ZIP using Explorer:
+export PATH="$HOME/tools/pack:$PATH"
+pack --version
 ```
+
+Download [Pack 0.41.0 for Windows](https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-windows.zip)
+and extract `pack.exe` into `$HOME/tools/pack` (or adjust the path above).
+Use the Windows executable in Git Bash, not the Linux WSL2 binary. Git for
+Windows is only needed for this optional alternative; Git remains optional
+for the workshop itself.
 
 **Note**: Git Bash compatibility with the preparation script is not fully validated. Manual preparation is recommended.
 
@@ -77,20 +88,25 @@ If you cannot use WSL2 or Git Bash, you can prepare your environment manually us
 #### Install Docker Desktop for Windows
 1. Download Docker Desktop for Windows from https://www.docker.com/products/docker-desktop
 2. Run the installer
-3. Start Docker Desktop
+3. Start Docker Desktop in Linux-container mode
 
 #### Install Pack CLI
 ```powershell
 # Download Windows binary
 Invoke-WebRequest -Uri https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-windows.zip -OutFile pack.zip
-Expand-Archive pack.zip
-# Add pack.exe to your PATH or use it directly from the extracted directory
+Expand-Archive -Path pack.zip -DestinationPath "$HOME/tools/pack" -Force
+$env:Path = "$HOME/tools/pack;$env:Path"
+pack --version
 ```
+
+The PATH update lasts for this PowerShell session. Alternatively add the
+extraction directory to your user PATH using Windows settings.
 
 #### Manual Validation
 ```powershell
 # Verify Docker
 docker --version
+docker info --format '{{.OSType}}'
 docker run hello-world
 
 # Verify Pack CLI
@@ -100,6 +116,12 @@ pack --version
 docker pull paketobuildpacks/builder-jammy-base:latest
 docker pull paketobuildpacks/run-jammy-base:latest
 ```
+
+Confirm the Docker server reports `linux`, Pack reports a stable version
+`0.41.0` or newer, and every command succeeds (`$LASTEXITCODE` is `0`
+immediately after each Docker or Pack command). PowerShell does not stop
+automatically when a native command fails. No PowerShell preparation script
+is provided; continue with the shell notes in [WORKSHOP.md](WORKSHOP.md).
 
 ### Linux
 
@@ -127,7 +149,7 @@ sudo mv pack /usr/local/bin/
 
 #### Install Pack CLI
 ```bash
-curl -L https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-darwin-x86_64.tgz | tar xz
+curl -fL https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-macos.tgz | tar xz
 sudo mv pack /usr/local/bin/
 ```
 
@@ -140,11 +162,13 @@ sudo mv pack /usr/local/bin/
 
 #### Install Pack CLI
 ```bash
-curl -L https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-darwin-arm64.tgz | tar xz
+curl -fL https://github.com/buildpacks/pack/releases/download/v0.41.0/pack-v0.41.0-macos-arm64.tgz | tar xz
 sudo mv pack /usr/local/bin/
 ```
 
-**ARM64 Note**: Apple Silicon users will use AMD64 emulation for this workshop. This is acceptable for workshop context and works transparently.
+**ARM64 Note**: The workshop's existing offline images are AMD64. Apple Silicon
+uses Docker Desktop's AMD64 emulation for those images. Native ARM64 image
+builds are outside the validated workflow.
 
 ## Validate Your Setup
 
@@ -159,13 +183,18 @@ bash scripts/prepare.sh
 ```
 
 **Note**: The preparation script requires Bash. For Windows users:
-- **WSL2**: Script works in WSL2 terminal
-- **Git Bash**: Script should work (not fully validated)
+- **WSL2**: Recommended environment; Windows execution has not been tested here
+- **Git Bash**: Alternative pending compatibility validation on Windows
 - **PowerShell**: Use manual validation below
 
 ### Option 2: Manual Validation
 
 If you cannot run the preparation script, validate manually:
+
+Use the PowerShell block above on Windows. The following commands are for
+Bash on macOS, Linux or WSL2. Run from the extracted repository root.
+The preparation script requires Bash 3.2 or newer and the standard `uname`
+utility; it does not require `jq`, `numfmt`, or a local Go installation.
 
 ```bash
 # Verify Docker
@@ -218,22 +247,23 @@ docker images
 ## Tested vs Untested Configurations
 
 ### Tested Configurations
-- **macOS (Intel)**: Docker Desktop, Pack CLI 0.41.0+
-- **macOS (Apple Silicon M1/M2/M3)**: Docker Desktop, Pack CLI 0.41.0+ (AMD64 emulation)
-- **Linux (Ubuntu/Debian)**: Docker Engine, Pack CLI 0.41.0+
-- **Preparation script**: Validated on macOS ARM64
+- Actual execution results and test scope are recorded in
+  [PREPARATION-VALIDATION.md](PREPARATION-VALIDATION.md).
+- Earlier workshop execution used macOS on Apple Silicon with AMD64
+  container images. This is not evidence of testing every Mac model.
 
 ### Untested Configurations
-- **Windows (WSL2)**: Expected to work, not fully validated
-- **Windows (Git Bash)**: Expected to work, not fully validated
-- **Windows (PowerShell)**: Manual setup required, script not compatible
-- **Linux (other distributions)**: Expected to work with standard Docker/Pack CLI
-- **Native ARM64**: Requires ARM64-specific builder (not covered in this workshop)
+- **macOS Intel**: No execution environment available for this patch
+- **Windows (WSL2, Git Bash, PowerShell)**: No Windows execution environment
+  available; PowerShell uses manual commands
+- **Linux desktop distributions**: No complete participant build/rebase rehearsal
+  performed for this patch; container shell tests are reported separately
+- **Native ARM64 application builds**: Not covered in this workshop
 - **Other container runtimes**: Podman, containerd (not tested)
 
 ## Architecture Notes
 
-- **AMD64 (Intel/AMD)**: Fully tested and supported
+- **AMD64 (Intel/AMD)**: Architecture of the offline kit; this does not establish testing on every host OS
 - **ARM64 (Apple Silicon)**: Works via AMD64 emulation (acceptable for workshop)
 - Native ARM64 builds require ARM64-specific builder (not covered in this workshop)
 

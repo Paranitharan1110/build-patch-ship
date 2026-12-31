@@ -86,21 +86,14 @@ If network is unavailable during the workshop, download the offline kit:
 
 ## Tested Configurations
 
-**Tested**:
-- macOS (Intel) with Docker Desktop, Pack CLI 0.41.0+
-- macOS (Apple Silicon M1/M2/M3) with Docker Desktop, Pack CLI 0.41.0+ (AMD64 emulation)
-- Linux (Ubuntu/Debian) with Docker Engine, Pack CLI 0.41.0+
-- Preparation script validated on macOS ARM64
+The earlier workshop ran on macOS Apple Silicon using AMD64 container images.
+See [preparation validation results](PREPARATION-VALIDATION.md) for the exact
+tests performed for the portability patch.
 
-**Untested**:
-- Windows (WSL2) - Expected to work with Docker Desktop and Pack CLI
-- Windows (Git Bash) - Expected to work with Docker Desktop and Pack CLI
-- Windows (PowerShell) - Manual setup required, script not compatible
-- Linux (other distributions) - Expected to work with standard Docker/Pack CLI
-- Native ARM64 hardware - Requires ARM64-specific builder
-- Other container runtimes (Podman, containerd)
-
-Note: The workshop should work on other platforms with Docker and Pack CLI installed. See PREPARATION.md for platform-specific setup instructions.
+Windows (WSL2, Git Bash and PowerShell) and macOS Intel have not been tested
+for this patch. WSL2 is the recommended Windows setup; PowerShell uses manual
+commands. Native ARM64 application builds and alternative runtimes are outside
+the validated workflow. See [PREPARATION.md](PREPARATION.md) for instructions.
 
 ## Optional: kpack Exploration
 

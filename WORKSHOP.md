@@ -31,6 +31,33 @@ In this workshop, you'll learn how to build container images without Dockerfiles
 
 ## Setup (10 minutes)
 
+### Choose Your Shell and Working Directory
+
+Use Bash on macOS, Linux or WSL2 for the Bash examples. On Windows, WSL2 is
+recommended; Git Bash and native PowerShell remain untested alternatives.
+Docker Desktop must use Linux containers.
+
+Download and extract the repository ZIP, then open a terminal in its root
+directory. Run preparation there before `cd sample-app`. Git is optional.
+Quote paths containing spaces, for example `cd "/path/to/build-patch-ship"`.
+In WSL2 use Linux paths; in PowerShell use Windows paths such as
+`Set-Location "C:\Users\YourName\Downloads\build-patch-ship"`.
+
+Docker and Pack commands below use single lines and need no environment
+variables or command substitution. Do not copy Bash `export NAME=value` or
+backslash line continuations into PowerShell: use `$env:NAME = 'value'` and
+keep commands on one line. Docker's single-quoted `--format` templates below
+contain no embedded quotes and can also be used in PowerShell.
+
+For HTTP checks in PowerShell, replace `curl http://localhost:8080` with:
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing -Uri http://localhost:8080).Content
+```
+
+This avoids the `curl` alias differences between PowerShell versions. Check
+`$LASTEXITCODE` immediately after Docker and Pack commands before continuing.
+
 ### Verify Your Environment
 
 ```bash
@@ -49,15 +76,14 @@ Expected output:
 ### Download Sample Application
 
 ```bash
-# Clone or download the sample application
-# (Instructor will provide the method)
+# From the extracted repository root
 cd sample-app
 ls
 ```
 
 You should see:
 - `main.go` - Go application source
-- `go.mod` (if present) - Go module file
+- `go.mod` - Go module file
 
 ## Lab 1: Build Without Dockerfile (8 minutes)
 
@@ -160,7 +186,7 @@ docker rm sample-app-container
 ### Step 1: Inspect Image Metadata
 
 ```bash
-docker inspect sample-app | jq '.[0].Config.Labels | to_entries | .[] | "\(.key): \(.value)"'
+docker image inspect --format '{{range $key, $value := .Config.Labels}}{{println $key $value}}{{end}}' sample-app
 ```
 
 **Expected Output** (key labels):
@@ -189,10 +215,13 @@ sample-app     ...       Buildpacks Process Types                        23B
 ### Step 3: Extract Layer Digests
 
 ```bash
-docker inspect sample-app | jq -r '.[0].RootFS.Layers[]'
+docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' sample-app
 ```
 
 Save these layer digests for comparison after rebase.
+
+These are uncompressed filesystem layer identifiers (DiffIDs) from Docker.
+They are not the compressed blob digests in a registry manifest.
 
 ### Verification
 
@@ -269,7 +298,7 @@ Expected output:
 ### Step 1: Compare Layer Digests
 
 ```bash
-docker inspect sample-app | jq -r '.[0].RootFS.Layers[]'
+docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' sample-app
 ```
 
 Compare with the layer digests you saved in Lab 3.
@@ -322,6 +351,26 @@ If you cannot download images or build due to network issues, use the offline re
 ### Step 1: Load Images from Kit
 
 The instructor will provide the offline kit via USB drive or download link.
+
+Download the [unchanged AMD64 kit and checksum file from v1.0.0](https://github.com/Paranitharan1110/build-patch-ship/releases/tag/v1.0.0-devcarnival-2027)
+before losing internet access. Extract it into a separate folder and open a
+terminal there; the following `docker load` paths are relative to that folder.
+In Bash, use `tar -xzf build-patch-ship-offline-kit-amd64.tar.gz`.
+On Windows use `tar.exe -xzf build-patch-ship-offline-kit-amd64.tar.gz`, then
+`Set-Location` to the extraction folder in PowerShell.
+
+Compare the kit's SHA256 with `sha256-checksums.txt` before extracting:
+
+```bash
+# macOS
+shasum -a 256 build-patch-ship-offline-kit-amd64.tar.gz
+# Linux / WSL2 (use instead of shasum)
+sha256sum build-patch-ship-offline-kit-amd64.tar.gz
+```
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\build-patch-ship-offline-kit-amd64.tar.gz
+```
 
 ```bash
 # Load prebuilt application image
