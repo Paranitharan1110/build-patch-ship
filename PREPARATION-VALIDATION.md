@@ -88,3 +88,37 @@ Go templates. It now includes PowerShell HTTP checks, Windows extraction/path
 instructions and checksum alternatives. No mandatory `jq` dependency remains
 in the workshop exercises. Shell scripts are marked LF in `.gitattributes`
 for Windows checkouts. No separate PowerShell script was added.
+
+## Windows participant rehearsal checklist
+
+Use a Windows 10/11 Intel/AMD laptop and the recommended WSL2 path. Allow
+internet access for setup and download the offline kit before testing offline.
+Kubernetes, kpack, a local Go installation and registry authentication are not
+required for this participant rehearsal.
+
+1. Download [current main as a ZIP](https://github.com/Paranitharan1110/build-patch-ship/archive/refs/heads/main.zip)
+   or update your existing checkout. Extract it and open the repository root
+   inside WSL2. Do not use the original v1.0.1 automatic source download.
+2. Follow [PREPARATION.md](PREPARATION.md): install WSL2, enable Docker Desktop
+   integration for the distribution, select Linux containers and install Pack.
+3. Record Windows version, CPU architecture, WSL distribution, Docker version,
+   Pack version and `docker info --format '{{.OSType}}'` (must report `linux`).
+4. Run `bash scripts/prepare.sh` twice from the repository root. Both should
+   exit 0; the second run should reuse the cached images.
+5. Follow [WORKSHOP.md](WORKSHOP.md) Labs 1–5: build, run, verify the HTTP
+   response, inspect layers, safely rebase and verify the response again.
+   Record before/after layer identifiers. If no base layers change, report a
+   no-op rather than marking layer replacement as verified.
+6. Clean up the lab container, then follow the workshop's Plan B: download
+   the kit and checksum, verify the checksum, extract and load the three images.
+   Disconnect external internet while leaving Docker Desktop running, then
+   perform the documented rebase and HTTP check. Record any unexpected attempt
+   to contact a registry; do not mark the offline path passed if network access
+   was required.
+7. Report PASS/FAIL separately for preparation, build, HTTP before rebase,
+   layer comparison, HTTP after rebase and offline fallback. Include the first
+   failing command and error, if any. Remove credentials and personal/internal
+   configuration from logs before sharing.
+
+This checklist is a handoff for the remaining rehearsal, not a claim that
+these Windows participant steps have already passed.
