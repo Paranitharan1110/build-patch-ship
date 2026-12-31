@@ -1,0 +1,93 @@
+name: Windows preparation checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-shell:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install and verify native Windows Pack 0.41.0
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/buildpacks/pack/releases/download/v0.41.0'
+          $zip = Join-Path $env:RUNNER_TEMP 'pack.zip'
+          $checksum = Join-Path $env:RUNNER_TEMP 'pack.sha256'
+          Invoke-WebRequest "$base/pack-v0.41.0-windows.zip" -OutFile $zip
+          Invoke-WebRequest "$base/pack-v0.41.0-windows.zip.sha256" -OutFile $checksum
+          $expected = ((Get-Content $checksum -Raw).Trim() -split '\s+')[0]
+          $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash
+          if ($actual -ne $expected) { throw 'Pack checksum mismatch' }
+          $dest = Join-Path $env:RUNNER_TEMP 'pack'
+          Expand-Archive -Path $zip -DestinationPath $dest -Force
+          & "$dest/pack.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'Native Pack execution failed' }
+          "Pack ZIP checksum verified; native pack.exe executed in PowerShell." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Bash syntax and regression checks on Windows
+        shell: bash
+        run: |
+          set -eu
+          uname -sm
+          bash --version | head -1
+          bash -n scripts/prepare.sh scripts/test-prepare.sh
+          bash scripts/test-prepare.sh
+          echo "24 regression checks passed under Windows Git Bash with fake Docker/Pack CLIs." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Real Windows platform and Pack with simulated Docker
+        shell: bash
+        run: |
+          set -eu
+          test_dir=$(mktemp -d)
+          trap 'rm -rf "$test_dir"' EXIT
+          export REAL_UNAME=$(command -v uname)
+          export REAL_PACK="$(cygpath -u "$RUNNER_TEMP")/pack/pack.exe"
+          cat > "$test_dir/uname" <<'STUB'
+          #!/bin/bash
+          exec "$REAL_UNAME" "$@"
+          STUB
+          cat > "$test_dir/pack" <<'STUB'
+          #!/bin/bash
+          exec "$REAL_PACK" "$@"
+          STUB
+          cat > "$test_dir/docker" <<'STUB'
+          #!/bin/bash
+          case "$1" in
+            --version) echo 'Docker SIMULATED for Windows shell test';;
+            info) exit 0;;
+            image)
+              if [[ $* == *--format* ]]; then
+                echo sha256:simulated-cached-image
+              fi
+              ;;
+            *) echo 'Unexpected Docker operation in cached-image test' >&2; exit 1;;
+          esac
+          STUB
+          chmod +x "$test_dir/"*
+          for tool in jq numfmt sed grep cut sort; do
+            if PATH="$test_dir" command -v "$tool"; then exit 1; fi
+          done
+          output=$(PATH="$test_dir" "$BASH" scripts/prepare.sh)
+          printf '%s\n' "$output"
+          [[ $output == *"Platform: windows"* ]]
+          [[ $output == *"Pack CLI version meets minimum requirement"* ]]
+          [[ $output == *"Environment is READY"* ]]
+          echo "Real Windows uname and native pack.exe passed preparation; Docker was simulated. No jq/numfmt/text utilities on PATH." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record Docker engine boundary
+        shell: pwsh
+        run: |
+          $engine = 'unavailable'
+          if (Get-Command docker -ErrorAction SilentlyContinue) {
+            $result = docker info --format '{{.OSType}}' 2>$null
+            if ($LASTEXITCODE -eq 0) { $engine = "$result" }
+          }
+          Write-Output "Runner Docker engine: $engine"
+          "Runner Docker engine: $engine. No Linux-container build/rebase or Windows Desktop/WSL2 rehearsal was performed." >> $env:GITHUB_STEP_SUMMARY
+          exit 0
