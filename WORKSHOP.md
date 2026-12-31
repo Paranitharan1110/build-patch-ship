@@ -34,8 +34,10 @@ In this workshop, you'll learn how to build container images without Dockerfiles
 ### Choose Your Shell and Working Directory
 
 Use Bash on macOS, Linux or WSL2 for the Bash examples. On Windows, WSL2 is
-recommended; Git Bash and native PowerShell remain untested alternatives.
-Docker Desktop must use Linux containers.
+recommended. Git Bash preparation checks passed on Windows Server 2022 with
+Docker simulated; the full Windows build/rebase workflow remains untested.
+Native PowerShell uses the manual alternatives below. Docker Desktop must
+use Linux containers.
 
 Download and extract the repository ZIP, then open a terminal in its root
 directory. Run preparation there before `cd sample-app`. Git is optional.

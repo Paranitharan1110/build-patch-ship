@@ -79,7 +79,10 @@ Use the Windows executable in Git Bash, not the Linux WSL2 binary. Git for
 Windows is only needed for this optional alternative; Git remains optional
 for the workshop itself.
 
-**Note**: Git Bash compatibility with the preparation script is not fully validated. Manual preparation is recommended.
+**Validation scope**: Git Bash shell checks and native Pack execution passed on
+a Windows Server 2022 runner. Docker was simulated in the preparation test.
+Windows 10/11 with Docker Desktop still needs a full workshop rehearsal.
+See [actual test results](PREPARATION-VALIDATION.md).
 
 ### Windows (PowerShell) - Manual Setup
 
@@ -183,8 +186,8 @@ bash scripts/prepare.sh
 ```
 
 **Note**: The preparation script requires Bash. For Windows users:
-- **WSL2**: Recommended environment; Windows execution has not been tested here
-- **Git Bash**: Alternative pending compatibility validation on Windows
+- **WSL2**: Recommended environment; execution inside WSL2 has not been tested here
+- **Git Bash**: Shell/native Pack checks passed on Server 2022; Docker Desktop integration remains untested
 - **PowerShell**: Use manual validation below
 
 ### Option 2: Manual Validation
@@ -254,8 +257,10 @@ docker images
 
 ### Untested Configurations
 - **macOS Intel**: No execution environment available for this patch
-- **Windows (WSL2, Git Bash, PowerShell)**: No Windows execution environment
-  available; PowerShell uses manual commands
+- **Windows 10/11, WSL2 and Docker Desktop**: Full participant workflow untested;
+  Server 2022 Git Bash/native Pack checks passed with Docker simulated
+- **PowerShell**: Pack download, extraction, checksum and version check executed
+  on Server 2022; complete manual workshop not executed
 - **Linux desktop distributions**: No complete participant build/rebase rehearsal
   performed for this patch; container shell tests are reported separately
 - **Native ARM64 application builds**: Not covered in this workshop

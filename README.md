@@ -90,10 +90,13 @@ The earlier workshop ran on macOS Apple Silicon using AMD64 container images.
 See [preparation validation results](PREPARATION-VALIDATION.md) for the exact
 tests performed for the portability patch.
 
-Windows (WSL2, Git Bash and PowerShell) and macOS Intel have not been tested
-for this patch. WSL2 is the recommended Windows setup; PowerShell uses manual
-commands. Native ARM64 application builds and alternative runtimes are outside
-the validated workflow. See [PREPARATION.md](PREPARATION.md) for instructions.
+Windows Server 2022 Git Bash regression checks and native Pack execution
+[passed](https://github.com/Paranitharan1110/build-patch-ship/actions/runs/52933360440);
+Docker was simulated in that preparation test. Windows 10/11, WSL2 and Docker
+Desktop's full build/rebase workflow remain untested, as does macOS Intel.
+WSL2 is the recommended Windows setup; PowerShell uses manual commands.
+Native ARM64 application builds and alternative runtimes are outside the
+validated workflow. See [PREPARATION.md](PREPARATION.md) for instructions.
 
 ## Optional: kpack Exploration
 

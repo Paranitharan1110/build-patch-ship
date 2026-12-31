@@ -14,7 +14,10 @@ without changing the Buildpacks or kpack implementation.
 | Regression suite on macOS Bash 3.2.57 | 24 checks PASS | Fake Docker/Pack commands; no extra utilities available to preparation script |
 | Regression suite on Linux ARM64 Bash 5.2.15 | 24 checks PASS | Disposable container using locally available `kindest/node:v1.29.2`, no network, repository mounted read-only |
 | Workshop Docker format commands | PASS on macOS | Label and filesystem layer output from the existing sample image |
-| Pack installer asset names | Verified against upstream release API | macOS, Linux and Windows 0.41.0 assets exist; installers were not reinstalled |
+| Pack installer asset names | Verified against upstream release API | macOS, Linux and Windows 0.41.0 assets exist; Windows installation was exercised separately below |
+| Windows Server 2022 x86_64 / Git Bash 5.3.20 | 24 checks PASS | Real Windows runner, fake Docker/Pack regression CLIs |
+| Windows native Pack 0.41.0 | PASS | Official ZIP checksum verified; `pack.exe --version` executed in PowerShell and Git Bash |
+| Windows preparation integration | PASS, exit 0 | Real Windows `uname` and `pack.exe`, simulated cached Docker images; no jq/numfmt/text utilities on PATH |
 
 The first macOS attempt before Docker Desktop started correctly exited 1 with
 “Docker daemon is not running.” After Docker started, the real preparation runs
@@ -38,13 +41,35 @@ detection branches. Unknown or prerelease versions fail validation instead of
 reporting readiness.
 
 The Windows detection branches are simulated. They do **not** constitute
-Windows compatibility testing.
+Windows compatibility testing by themselves. The separate Windows integration
+check below uses the real Windows platform and native Pack executable.
+
+## Windows runner follow-up
+
+[GitHub Actions run 52933360440](https://github.com/Paranitharan1110/build-patch-ship/actions/runs/52933360440)
+succeeded on 2026-12-31 at commit
+`3064d00645d7be830a592e1b169bfcd1ea1a3fcf`.
+
+- Host: Microsoft Windows Server 2022, x86_64; runner image
+  `windows-2022`, version `20261213.394.1`.
+- Shell: Git Bash 5.3.20, platform `MINGW64_NT-10.0-20348`.
+- Native Pack output: `0.41.0+git-bc895ba.build-7212`.
+- Actual Docker engine type: `windows`, not a Linux-container engine.
+- The preparation integration test explicitly simulated Docker responses.
+  It established that the Windows shell, platform detection and native Pack
+  version checks work together; it did not pull or run the workshop images.
+
+The manual workflow is
+[windows-preparation.yml](.github/workflows/windows-preparation.yml).
+It can be rerun from GitHub Actions without changing the application,
+Buildpacks/kpack resources or the offline kit.
 
 ## Remaining limitations
 
-- No Windows host, WSL2, Git Bash or PowerShell runtime was available. Those
-  instructions were reviewed, not executed. WSL2 remains the recommended
-  Windows setup, pending an actual participant rehearsal.
+- Windows Git Bash checks and native Pack installation/execution passed on
+  Server 2022. Windows 10/11, WSL2, Docker Desktop's Linux-container engine,
+  and the complete manual PowerShell workshop remain untested. WSL2 remains
+  the recommended participant setup, pending a full build/HTTP/rebase rehearsal.
 - No Intel Mac was available.
 - Linux testing exercised Bash and script logic with fake CLIs. It did not
   test a complete Linux participant environment with real Docker and Pack.

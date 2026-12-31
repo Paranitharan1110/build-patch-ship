@@ -89,7 +89,8 @@ shasum -a 256 build-patch-ship-offline-kit-amd64.tar.gz
 - Windows WSL2 setup documented
 - Windows Git Bash setup documented (alternative)
 - Windows PowerShell manual setup documented
-- Windows and Intel Mac execution remain untested
+- Windows Server 2022 Git Bash/native Pack checks passed with Docker simulated
+- Windows Desktop/WSL2 full workflow and Intel Mac execution remain untested
 - Exact scope and results: [PREPARATION-VALIDATION.md](PREPARATION-VALIDATION.md)
 
 ### ✓ Repository Accessibility
@@ -132,9 +133,12 @@ Topics added:
 **Tested**:
 - Preparation on macOS ARM64 with Docker 29.10.1 and Pack 0.41.0
 - Linux ARM64 container shell regression tests with fake Docker/Pack commands
+- Windows Server 2022 Git Bash regression and native Pack checks
+  ([run evidence](https://github.com/Paranitharan1110/build-patch-ship/actions/runs/52933360440));
+  preparation used simulated Docker responses
 
 **Untested**:
-- Windows (WSL2, Git Bash and PowerShell)
+- Windows 10/11, WSL2 and Docker Desktop build/rebase; complete PowerShell workshop
 - macOS Intel and complete Linux participant environments for this patch
 - Native ARM64 application builds
 - Other container runtimes (Podman, containerd)
